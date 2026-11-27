@@ -67,7 +67,7 @@ clear function_name     # Clear breakpoint at function
 
 ---
 
-## 4. Stepping Through Code
+## Stepping Through Code
 
 ```gdb
 next / n            # Step over function calls
@@ -78,7 +78,7 @@ continue            # Continue execution of the program, stop at a breakpoint
 
 ---
 
-## 5. Viewing Source and Location
+## Viewing Source and Location
 
 ```gdb
 list / l            # Show source code
@@ -90,7 +90,15 @@ where / bt          # Backtrace (call stack)
 
 ---
 
-## 6. Variables and State Inspection
+## Disassemble
+
+```gdb
+disassemble main # Show main's assembly code
+```
+
+---
+
+## Variables and State Inspection
 
 ```gdb
 p x             # Print variable x
@@ -107,7 +115,7 @@ undisplay
 
 ---
 
-## 7. Stack and Frames
+## Stack and Frames
 
 ```gdb
 bt                  # Backtrace
@@ -118,7 +126,7 @@ frame 2             # Switch to frame #2
 
 ---
 
-## 8. Signals and Execution Control
+## Signals and Execution Control
 
 ```gdb
 info signals
@@ -127,7 +135,7 @@ handle SIGSEGV stop print
 
 ---
 
-## 9. Enable TUI Mode
+## Enable TUI Mode
 
 ```gdb
 tui enable
