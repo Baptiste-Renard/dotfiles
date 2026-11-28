@@ -120,7 +120,8 @@ if [ "$color_prompt" = yes ]; then
         "$HOME/.git-prompt.sh" \
         /usr/share/git-core/contrib/completion/git-prompt.sh \
         /usr/share/git/completion/git-prompt.sh \
-        /usr/lib/git-core/git-prompt.sh
+        /usr/lib/git-core/git-prompt.sh \
+        /usr/lib/git-core/git-sh-prompt
     do
         if [ -r "$f" ]; then
             . "$f"
