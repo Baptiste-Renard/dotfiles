@@ -93,8 +93,13 @@ sudoedit /etc/crypttab
 ```
 Edit the **existing** line; don't add a second one:
 ```
-luks-<uuid> UUID=<uuid> none discard,fido2-device=auto
+luks-<uuid> UUID=<uuid> none discard,x-initrd.attach,fido2-device=auto,token-timeout=3
 ```
+
+- `token-timeout=3`: how long to wait for the YubiKey to show up before using the passphrase. The default is **30 s**, so booting without the key hangs ~30 s *after* typing the passphrase (3 jobs waiting: `systemd-cryptsetup@…`, the root disk, `dracut-initqueue`).
+- Don't use `0`: it means **wait forever**, not "don't wait".
+- Don't go below ~2 s: the YubiKey takes ~0.4 s to appear on USB at boot, so a tiny value skips the key even when it's plugged in.
+- crypttab is copied into the initramfs: **rebuild it** after any change (below).
 
 ### Include FIDO2 support in the initramfs
 ```bash
@@ -121,26 +126,40 @@ Each run takes about 30 s to 2 min. Check progress with `top` (look for dracut/c
 ### Check the initramfs
 ```bash
 ls -l /boot/initramfs-$(uname -r).img                              # timestamp = now
-sudo lsinitrd /boot/initramfs-$(uname -r).img -f etc/crypttab      # must show fido2-device=auto
+sudo lsinitrd /boot/initramfs-$(uname -r).img -f etc/crypttab      # must show fido2-device=auto,token-timeout=3
 sudo lsinitrd /boot/initramfs-$(uname -r).img | grep -i fido       # must show libfido2
 ```
 
 ### Most reliable fix: kernel command line option
 ```bash
-sudo grubby --update-kernel=ALL --args="rd.luks.options=fido2-device=auto"
+sudo grubby --update-kernel=ALL --args="rd.luks.options=fido2-device=auto,token-timeout=3"
 ```
+Only needed if the crypttab options aren't picked up. Keep `token-timeout` here too, or the 30 s wait comes back.
+
+### Optional: more time before the emergency shell
+```bash
+sudo grubby --update-kernel=ALL --args="rd.retry=600"
+```
+dracut gives up after ~180 s if the root disk hasn't appeared. A few slow or mistyped passphrases are enough to hit that.
 
 ### Test
 1. Reboot **with** the key plugged in: PIN prompt, then touch when it blinks.
-2. Reboot **without** the key: it should fall back to the passphrase.
+2. Reboot **without** the key: it should fall back to the passphrase, unlocking within a few seconds.
 
 ### Troubleshooting
 ```bash
 journalctl -b -u 'systemd-cryptsetup@*' --no-pager
+journalctl -b -o short-monotonic | grep -E 'systemd-cryptsetup|YubiKey'   # with timestamps
 cat /proc/cmdline
 cat /etc/crypttab
 cat /etc/dracut.conf.d/fido2.conf
 ```
+
+| Symptom / log line | Cause | Fix |
+|---|---|---|
+| ~30 s hang after typing the passphrase; `Security token not present … please plug it in` then `Timed out waiting for security device` | Default `token-timeout` (30 s) | Add `token-timeout=3` to crypttab, rebuild the initramfs |
+| `Not all disks have been found. You might want to regenerate your initramfs.` | dracut's generic timeout (~180 s): unlocking took too long. Usually **not** a broken initramfs | Same fix as above; optionally `rd.retry=600` |
+| `FIDO_ERR_RX`, the YubiKey re-appears in the log, then `/dev/hidraw… is not a FIDO2 device` | USB glitch: the key dropped off mid-unlock | Try another USB port (directly on the motherboard, no hub). Falls back to the passphrase |
 
 ### Manage key slots
 ```bash
