@@ -8,7 +8,7 @@ TERM = "xterm-256color"
 resize_increments = "True"      # discrete steps equal to cell dimensions
 
 [window]
-opacity=1
+opacity=0.95
 blur=true
 #decorations = "None"
 #startup_mode = "Maximized"      # Or "Fullscreen"
