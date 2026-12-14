@@ -48,3 +48,4 @@ set secure             "disable shell access to local .vimrc
 "set path+=**          "add all files recursively to path (for the find command)
 set wildmenu
 "set mouse=a            "allow mouse select (can mess up terminal copy/paste)
+set scrolloff=8
