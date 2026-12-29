@@ -33,7 +33,7 @@ shopt -s checkwinsize
 # include dotfiles in *
 shopt -u dotglob
 # enable ** to match all files recursively
-shopt -s globstar
+shopt -u globstar
 # extand globing
 shopt -u extglob
 # In bash, if a pattern with * doesn't match any file,
@@ -72,7 +72,7 @@ fi
 if command -v pkg_add >/dev/null 2>&1; then
     # OpenBSD
     if command -v doas >/dev/null 2>&1; then
-        alias upup='doas pkg_add -u'
+        alias upup='doas syspatch; doas pkg_add -u'
     fi
 elif command -v apt >/dev/null 2>&1; then
     # Debian
@@ -84,9 +84,9 @@ elif command -v apt >/dev/null 2>&1; then
 elif command -v dnf >/dev/null 2>&1; then
     # Fedora
     if command -v doas >/dev/null 2>&1; then
-        alias upup='doas dnf upgrade --refresh'
+        alias upup='doas dnf upgrade --refresh && dnf needs-restarting && dnf needs-restarting -s'
     elif command -v sudo >/dev/null 2>&1; then
-        alias upup='sudo dnf upgrade --refresh'
+        alias upup='sudo dnf upgrade --refresh && dnf needs-restarting && dnf needs-restarting -s'
     fi
 fi
 
