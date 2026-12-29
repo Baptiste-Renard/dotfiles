@@ -71,20 +71,18 @@ fi
 
 if command -v pkg_add >/dev/null 2>&1; then
     # OpenBSD
-    if command -v doas >/dev/null 2>&1; then
-        alias upup='doas syspatch; doas pkg_add -u'
-    fi
+    alias upup='doas /usr/sbin/syspatch; doas /usr/sbin/pkg_add -u'
 elif command -v apt >/dev/null 2>&1; then
     # Debian
     if command -v doas >/dev/null 2>&1; then
-        alias upup='doas apt update && doas apt upgrade'
+        alias upup='doas /usr/bin/apt update && doas /usr/bin/apt upgrade'
     elif command -v sudo >/dev/null 2>&1; then
         alias upup='sudo apt update && sudo apt upgrade'
     fi
 elif command -v dnf >/dev/null 2>&1; then
     # Fedora
     if command -v doas >/dev/null 2>&1; then
-        alias upup='doas dnf upgrade --refresh && dnf needs-restarting && dnf needs-restarting -s'
+        alias upup='doas /usr/sbin/dnf upgrade --refresh && dnf needs-restarting && dnf needs-restarting -s'
     elif command -v sudo >/dev/null 2>&1; then
         alias upup='sudo dnf upgrade --refresh && dnf needs-restarting && dnf needs-restarting -s'
     fi
